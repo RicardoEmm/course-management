@@ -1,5 +1,5 @@
 GOARCH ?= arm64
-FUNCTIONS := $(notdir $(wildcard) cmd/*)
+FUNCTIONS := $(notdir $(wildcard cmd/*))
 
 .PHONY: build build-one clean
 
