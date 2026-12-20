@@ -53,10 +53,10 @@ func (h *CreateCourse) Handle(ctx context.Context, req events.APIGatewayV2HTTPRe
 		InstructorName: in.InstructorName,
 	}
 
-	err := h.service.Create(ctx, input)
+	id, err := h.service.Create(ctx, input)
 	if err != nil {
 		return mapError(err, requestID), nil
 	}
 
-	return httpx.JSON(http.StatusCreated, "course created successfully"), nil
+	return httpx.JSON(http.StatusCreated, id), nil
 }

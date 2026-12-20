@@ -34,12 +34,12 @@ func NewCourseRepository(client *dynamodb.Client, tableName string) domain.Cours
 
 // Create inserts a new course. It fails with domain.ErrCourseAlreadyExists
 // if an item with the same primary key is already stored.
-func (c *CourseRepository) Create(ctx context.Context, course *domain.Course) error {
+func (c *CourseRepository) Create(ctx context.Context, course *domain.Course) (*domain.Course, error) {
 	k := keys.CourseKeys(course.CourseID, course.Category, course.Status)
 
 	item, err := attributevalue.MarshalMap(course)
 	if err != nil {
-		return fmt.Errorf("%w: %w", domain.ErrMarshal, err)
+		return nil, fmt.Errorf("%w: %w", domain.ErrMarshal, err)
 	}
 
 	item["PK"] = &types.AttributeValueMemberS{Value: k.PK}
@@ -54,12 +54,12 @@ func (c *CourseRepository) Create(ctx context.Context, course *domain.Course) er
 	})
 	if err != nil {
 		if isConditionFailed(err) {
-			return domain.ErrCourseAlreadyExists
+			return nil, domain.ErrCourseAlreadyExists
 		}
-		return fmt.Errorf("couldn't add course to table: %w", err)
+		return nil, fmt.Errorf("couldn't add course to table: %w", err)
 	}
 
-	return nil
+	return course, nil
 }
 
 // Delete removes a course by ID. It returns domain.ErrCourseNotFound if the

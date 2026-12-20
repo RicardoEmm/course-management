@@ -14,6 +14,11 @@ locals {
       method      = "POST"
       path        = "/"
       environment = local.table_environment
+    },
+    get-course = {
+      method      = "GET",
+      path        = "/{id}"
+      environment = local.table_environment
     }
   }
 }

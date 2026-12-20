@@ -27,14 +27,19 @@ type UpdateCourseInput struct {
 	Status         string
 }
 
-func (s *CourseService) Create(ctx context.Context, in CreateCourseInput) error {
+func (s *CourseService) Create(ctx context.Context, in CreateCourseInput) (string, error) {
 	course, err := domain.NewCourse(in.Title, in.Category, in.InstructorName)
 
 	if err != nil {
-		return err
+		return "", err
 	}
 
-	return s.repo.Create(ctx, course)
+	result, err := s.repo.Create(ctx, course)
+	if err != nil {
+		return "", err
+	}
+
+	return result.CourseID, nil
 }
 
 func (s *CourseService) Get(ctx context.Context, id string) (*domain.Course, error) {
