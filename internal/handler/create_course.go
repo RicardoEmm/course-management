@@ -1,0 +1,62 @@
+package handler
+
+import (
+	"context"
+	"encoding/base64"
+	"encoding/json"
+	"net/http"
+
+	"github.com/RicardoEmm/course-management/internal/dto"
+	"github.com/RicardoEmm/course-management/internal/httpx"
+	"github.com/RicardoEmm/course-management/internal/service"
+	"github.com/aws/aws-lambda-go/events"
+)
+
+type CreateCourse struct {
+	service *service.CourseService
+}
+
+func NewCreateCourse(svc *service.CourseService) *CreateCourse {
+	return &CreateCourse{service: svc}
+}
+
+func (h *CreateCourse) Handle(ctx context.Context, req events.APIGatewayV2HTTPRequest) (events.APIGatewayV2HTTPResponse, error) {
+	requestID := req.RequestContext.RequestID
+
+	body := req.Body
+	if req.IsBase64Encoded {
+		decoded, err := base64.StdEncoding.DecodeString(body)
+		if err != nil {
+			return httpx.Error(
+				http.StatusBadRequest,
+				"INVALID_JSON",
+				"Invalid JSON",
+				requestID,
+			), nil
+		}
+		body = string(decoded)
+	}
+
+	var in dto.CreateCourseRequest
+	if err := json.Unmarshal([]byte(body), &in); err != nil {
+		return httpx.Error(
+			http.StatusBadRequest,
+			"INVALID_JSON",
+			"Invalid JSON",
+			requestID,
+		), nil
+	}
+
+	input := service.CreateCourseInput{
+		Title:          in.Title,
+		Category:       in.Category,
+		InstructorName: in.InstructorName,
+	}
+
+	err := h.service.Create(ctx, input)
+	if err != nil {
+		return mapError(err, requestID), nil
+	}
+
+	return httpx.JSON(http.StatusCreated, "course created successfully"), nil
+}
