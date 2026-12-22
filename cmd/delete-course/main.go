@@ -16,7 +16,7 @@ import (
 func main() {
 	ctx := context.Background()
 
-	tableName := os.Getenv("TABLE_NAME is required")
+	tableName := os.Getenv("TABLE_NAME")
 	if tableName == "" {
 		slog.Error("TABLE_NAME is required")
 		os.Exit(1)
