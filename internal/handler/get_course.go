@@ -18,12 +18,12 @@ func NewGetCourse(service *service.CourseService) *GetCourse {
 	return &GetCourse{service: service}
 }
 
-func (s *GetCourse) Handle(ctx context.Context, req events.APIGatewayV2HTTPRequest) (events.APIGatewayV2HTTPResponse, error) {
+func (h *GetCourse) Handle(ctx context.Context, req events.APIGatewayV2HTTPRequest) (events.APIGatewayV2HTTPResponse, error) {
 	requestID := req.RequestContext.RequestID
 
 	id := req.PathParameters["id"]
 
-	course, err := s.service.Get(ctx, id)
+	course, err := h.service.Get(ctx, id)
 	if err != nil {
 		return mapError(err, requestID), nil
 	}

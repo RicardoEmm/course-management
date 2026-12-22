@@ -12,12 +12,17 @@ locals {
     },
     create-course = {
       method      = "POST"
-      path        = "/"
+      path        = "/courses"
       environment = local.table_environment
     },
     get-course = {
       method      = "GET",
-      path        = "/{id}"
+      path        = "/courses/{id}"
+      environment = local.table_environment
+    },
+    list-courses-by-category = {
+      method      = "GET",
+      path        = "/courses/category/{category}"
       environment = local.table_environment
     }
   }

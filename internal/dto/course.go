@@ -13,3 +13,15 @@ type CourseResponse struct {
 	InstructorName string `json:"instructor_name"`
 	Status         string `json:"status"`
 }
+
+type CourseWithoutCategory struct {
+	ID             string `json:"id"`
+	Title          string `json:"title"`
+	InstructorName string `json:"instructor_name"`
+	Status         string `json:"status"`
+}
+
+type CoursesByCategoryResponse struct {
+	Category string                  `json:"category"`
+	Courses  []CourseWithoutCategory `json:"courses"`
+}
