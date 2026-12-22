@@ -142,7 +142,7 @@ func (c *CourseRepository) ListByCategory(ctx context.Context, category string) 
 
 // Update overwrites the mutable fields of an existing course. It returns
 // domain.ErrCourseNotFound if the course does not exist.
-func (c *CourseRepository) Update(ctx context.Context, course *domain.Course) error {
+func (c *CourseRepository) Update(ctx context.Context, course *domain.Course) (*domain.Course, error) {
 	k := keys.CourseKeys(course.CourseID, course.Category, course.Status)
 
 	update := expression.
@@ -160,7 +160,7 @@ func (c *CourseRepository) Update(ctx context.Context, course *domain.Course) er
 		WithCondition(cond).
 		Build()
 	if err != nil {
-		return fmt.Errorf("couldn't build update expression: %w", err)
+		return nil, fmt.Errorf("couldn't build update expression: %w", err)
 	}
 
 	_, err = c.client.UpdateItem(ctx, &dynamodb.UpdateItemInput{
@@ -173,12 +173,12 @@ func (c *CourseRepository) Update(ctx context.Context, course *domain.Course) er
 	})
 	if err != nil {
 		if isConditionFailed(err) {
-			return domain.ErrCourseNotFound
+			return nil, domain.ErrCourseNotFound
 		}
-		return fmt.Errorf("couldn't update course: %w", err)
+		return nil, fmt.Errorf("couldn't update course: %w", err)
 	}
 
-	return nil
+	return course, nil
 }
 
 // primaryKey builds the table's primary key (PK + SK) for a course.

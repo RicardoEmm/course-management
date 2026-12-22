@@ -29,6 +29,11 @@ locals {
       method      = "GET",
       path        = "/courses/category/{category}"
       environment = local.table_environment
+    },
+    update-course = {
+      method      = "PUT",
+      path        = "/courses/{id}"
+      environment = local.table_environment
     }
   }
 }

@@ -50,18 +50,23 @@ func (s *CourseService) List(ctx context.Context, category string) ([]domain.Cou
 	return s.repo.ListByCategory(ctx, category)
 }
 
-func (s *CourseService) Update(ctx context.Context, id string, in UpdateCourseInput) error {
+func (s *CourseService) Update(ctx context.Context, id string, in UpdateCourseInput) (string, error) {
 	course, err := s.Get(ctx, id)
 
 	if err != nil {
-		return err
+		return "", err
 	}
 
 	if err := course.Update(in.Title, in.Category, in.InstructorName, in.Status); err != nil {
-		return err
+		return "", err
 	}
 
-	return s.repo.Update(ctx, course)
+	result, err := s.repo.Update(ctx, course)
+	if err != nil {
+		return "", err
+	}
+
+	return result.CourseID, nil
 }
 
 func (s *CourseService) Delete(ctx context.Context, id string) error {
