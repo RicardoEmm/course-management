@@ -40,14 +40,13 @@ func (h *UpdateCourse) Handle(ctx context.Context, req events.APIGatewayV2HTTPRe
 
 	var in dto.UpdateCourseRequest
 	if err := json.Unmarshal([]byte(body), &in); err != nil {
-		if err != nil {
-			return httpx.Error(
-				http.StatusBadRequest,
-				"INVALID_JSON",
-				"Invalid JSON",
-				requestID,
-			), nil
-		}
+		return httpx.Error(
+			http.StatusBadRequest,
+			"INVALID_JSON",
+			"Invalid JSON",
+			requestID,
+		), nil
+
 	}
 
 	input := service.UpdateCourseInput{
