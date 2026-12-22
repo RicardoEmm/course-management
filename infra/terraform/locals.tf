@@ -15,6 +15,11 @@ locals {
       path        = "/courses"
       environment = local.table_environment
     },
+    delete-course = {
+      method      = "DELETE",
+      path        = "/courses/{id}"
+      environment = local.table_environment
+    },
     get-course = {
       method      = "GET",
       path        = "/courses/{id}"
