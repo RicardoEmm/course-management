@@ -17,4 +17,8 @@ resource "aws_lambda_function" "this" {
       variables = environment.value
     }
   }
+
+  depends_on = [
+    aws_cloudwatch_log_group.lambdas_logs
+  ]
 }
